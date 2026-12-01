@@ -1,0 +1,8 @@
+using Dayline.Api.Models;
+
+namespace Dayline.Api.EntityFramework.Repositories;
+
+public interface IUrineLogRepository
+{
+    public Task<IEnumerable<UrineLog>> GetUrineLogsByUserIdAsync(string userId);
+}

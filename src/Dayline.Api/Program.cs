@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
 using Dayline.Api.EntityFramework;
+using Dayline.Api.EntityFramework.Repositories;
 using Dayline.Api.Exceptions;
+using Dayline.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -23,8 +25,8 @@ if (string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddDbContext<DaylineDbContext>(options =>
     options.UseNpgsql(connectionString));
 
-// TODO: register IUrineLogService / IStoolLogService here
-
+builder.Services.AddScoped<IUrineLogService, UrineLogService>();
+builder.Services.AddScoped<IUrineLogRepository, UrineLogRepository>();
 
 var clerk = builder.Configuration.GetSection("Clerk");
 var authorizedParties = clerk.GetSection("AuthorizedParties").Get<string[]>() ?? [];
