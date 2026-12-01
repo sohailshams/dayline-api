@@ -1,10 +1,9 @@
 using System.Text.Json.Serialization;
 using Dayline.Api.EntityFramework;
 using Dayline.Api.Exceptions;
-using Dayline.Api.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
-
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,10 +14,44 @@ builder.Services.AddControllers()
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-builder.Services.AddDbContext<DaylineDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+var connectionString = builder.Configuration.GetConnectionString("DbConnection");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException("ConnectionStrings:DbConnection is not set.");
+}
 
-builder.Services.AddScoped<IBathroomLogService, BathroomLogService>();
+builder.Services.AddDbContext<DaylineDbContext>(options =>
+    options.UseNpgsql(connectionString));
+
+// TODO: register IUrineLogService / IStoolLogService here
+
+
+var clerk = builder.Configuration.GetSection("Clerk");
+var authorizedParties = clerk.GetSection("AuthorizedParties").Get<string[]>() ?? [];
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(o =>
+    {
+        o.Authority = clerk["Authority"];
+        o.MapInboundClaims = false;                            // keep "sub" as "sub"
+        o.TokenValidationParameters.ValidateAudience = false;  // Clerk tokens have no "aud"
+        o.TokenValidationParameters.NameClaimType = "sub";
+        o.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = ctx =>
+            {
+                // Native (Expo) tokens usually have no azp; web tokens must match an allowed origin.
+                var azp = ctx.Principal?.FindFirst("azp")?.Value;
+                if (azp is not null && !authorizedParties.Contains(azp))
+                    ctx.Fail("Invalid authorized party.");
+                return Task.CompletedTask;
+            }
+        };
+    });
+
+builder.Services.AddAuthorization();
+builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
+    p.WithOrigins(authorizedParties).AllowAnyHeader().AllowAnyMethod()));
 
 var app = builder.Build();
 
@@ -29,12 +62,16 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
-    app.MapGet("/", () => Results.Redirect("/openapi/v1.json")).ExcludeFromDescription();
-
+    app.MapGet("/", () => Results.Redirect("/scalar")).ExcludeFromDescription();
+}
+else
+{
+    // Phones don't trust the dev HTTPS certificate, so only redirect outside Development.
+    app.UseHttpsRedirection();
 }
 
-app.UseHttpsRedirection();
-
+app.UseCors();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

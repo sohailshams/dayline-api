@@ -6,7 +6,9 @@ namespace Dayline.Api.Models;
 public class StoolLog
 {
     public Guid Id { get; set; }
-    public Guid? UserId { get; set; }
+
+    [MaxLength(64)]
+    public string UserId { get; set; } = null!;
 
     /// <summary>When it happened, in UTC.</summary>
     public DateTime OccurredAt { get; set; }
