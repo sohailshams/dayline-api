@@ -1,10 +1,16 @@
+using System.Text.Json.Serialization;
+
 namespace Dayline.Api.Models.Enums;
 
 public enum UrineColor
 {
-    Clear,
+    Normal,
+
+    [JsonStringEnumMemberName("Pale Yellow")]
     PaleYellow,
     Yellow,
+
+    [JsonStringEnumMemberName("Dark Yellow")]
     DarkYellow,
     Amber,
     Orange,

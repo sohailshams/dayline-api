@@ -3,6 +3,7 @@ using Dayline.Api.EntityFramework;
 using Dayline.Api.EntityFramework.Repositories;
 using Dayline.Api.Exceptions;
 using Dayline.Api.Services;
+using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -50,6 +51,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             }
         };
     });
+
+// Add FluentValidation validators from the assembly containing Program.cs
+builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
 builder.Services.AddAuthorization();
 builder.Services.AddCors(o => o.AddDefaultPolicy(p =>

@@ -1,4 +1,5 @@
-﻿using Dayline.Api.Services;
+﻿using Dayline.Api.Dtos;
+using Dayline.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -26,11 +27,26 @@ public class UrineController : ControllerBase
         var userId = User.FindFirst("sub")?.Value;
         if (string.IsNullOrEmpty(userId))
         {
-            _logger.LogWarning("UrineController - UserId is null or empty");
             throw new UnauthorizedAccessException("User is not authenticated.");
         }
 
         var urine = await _urineService.GetUrineLogsByUserIdAsync(userId);
         return Ok(urine);
     }
+
+    [HttpPost]
+    [Authorize]
+    public async Task<IActionResult> AddUrineLog([FromBody] UrineLogRequestDto urineLogRequestDto)
+    {
+        var userId = User.FindFirst("sub")?.Value;
+        if (string.IsNullOrEmpty(userId))
+        {
+            throw new UnauthorizedAccessException("User is not authenticated.");
+        }
+
+        _logger.LogInformation("UrineController - Adding new urine log for user {UserId}", userId);
+        var newUrineLog = await _urineService.AddUrineLogAsync(urineLogRequestDto, userId);
+        return Ok(newUrineLog);
+    }
+
 }

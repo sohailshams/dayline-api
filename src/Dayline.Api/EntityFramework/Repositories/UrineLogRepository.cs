@@ -16,6 +16,19 @@ public class UrineLogRepository : IUrineLogRepository
         _dbContext = dbContext;
     }
 
+    public async Task<UrineLog> AddUrineLogAsync(UrineLog urineLog)
+    {
+        _logger.LogInformation("UrineLogRepository - Adding new urine log for user {UserId}", urineLog.UserId);
+        if (string.IsNullOrEmpty(urineLog.UserId))
+        {
+            _logger.LogWarning("UrineLogRepository - UserId is null or empty");
+            throw new ArgumentException("UserId cannot be null or empty", nameof(urineLog.UserId));
+        }
+        _dbContext.UrineLogs.Add(urineLog);
+        await _dbContext.SaveChangesAsync();
+        return urineLog;
+    }
+
     public async Task<IEnumerable<UrineLog>> GetUrineLogsByUserIdAsync(string userId)
     {
         _logger.LogInformation("UrineLogRepository - Fetching urine logs for user {UserId}", userId);

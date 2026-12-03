@@ -20,17 +20,14 @@ public static class UrineLogMapping
     };
 
     // userId come from the logged-in user
-    public static UrineLog ToModel(this UrineLogDto dto, string userId) => new()
+    public static UrineLog ToModel(this UrineLogRequestDto dto, string userId) => new()
     {
         UserId = userId,
-        Color = dto.Color,
+        Color = dto.Color!.Value,
         BloodVisible = dto.BloodVisible,
-        Difficulty = dto.Difficulty,
-        CreatedAt = dto.CreatedAt,
-        Id = dto.Id,
+        Difficulty = dto.Difficulty!.Value,
         OccurredAt = dto.OccurredAt,
-        PainLevel = dto.PainLevel,
+        PainLevel = dto.PainLevel!.Value,
         Notes = dto.Notes,
-        UpdatedAt = dto.UpdatedAt,
     };
 }

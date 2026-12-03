@@ -3,21 +3,28 @@ using Dayline.Api.Dtos;
 using Dayline.Api.EntityFramework.Repositories;
 using Dayline.Api.Exceptions;
 using Dayline.Api.Mappings;
+using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 
 namespace Dayline.Api.Services;
 
 public class UrineLogService : IUrineLogService
 {
     private readonly ILogger<UrineLogService> _logger;
+    private readonly IValidator<UrineLogRequestDto> _validator;
     private readonly IUrineLogRepository _urineLogRepository;
 
     public UrineLogService(
         ILogger<UrineLogService> logger,
+        IValidator<UrineLogRequestDto> validator,
         IUrineLogRepository urineLogRepository)
     {
         _logger = logger;
+        _validator = validator;
         _urineLogRepository = urineLogRepository;
     }
+
+
     public async Task<IEnumerable<UrineLogDto>> GetUrineLogsByUserIdAsync(string userId)
     {
         try
@@ -25,7 +32,6 @@ public class UrineLogService : IUrineLogService
             _logger.LogInformation("UrineLogService - Fetching urine logs for user {UserId}", userId);
             if (string.IsNullOrEmpty(userId))
             {
-                _logger.LogWarning("UrineLogService - UserId is null or empty");
                 throw new ArgumentException("UserId cannot be null or empty", nameof(userId));
             }
             var urineLogs = await _urineLogRepository.GetUrineLogsByUserIdAsync(userId);
@@ -35,6 +41,38 @@ public class UrineLogService : IUrineLogService
         catch (DbException ex)
         {
             throw new DatabaseOperationException("Failed to fetch urine logs.", ex);
+        }
+    }
+
+    public async Task<UrineLogDto> AddUrineLogAsync(UrineLogRequestDto urineLogRequestDto, string userId)
+    {
+        try
+        {
+            _logger.LogInformation("UrineLogService - Adding new urine log for user {UserId}", userId);
+            if (string.IsNullOrEmpty(userId))
+            {
+                throw new ArgumentException("UserId cannot be null or empty", nameof(userId));
+            }
+
+            var validationResult = await _validator.ValidateAsync(urineLogRequestDto);
+            if (!validationResult.IsValid)
+            {
+                var errors = string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage));
+                // FluentValidation also have ValidationException but GlobalExceptionHandlerMiddleware handles .Net ValidationException.
+                throw new System.ComponentModel.DataAnnotations.ValidationException($"Validation failed: {errors}");
+            }
+
+            var urineLog = urineLogRequestDto.ToModel(userId);
+            urineLog.CreatedAt = DateTime.UtcNow;
+            urineLog.OccurredAt = urineLogRequestDto.OccurredAt.ToUniversalTime();
+            urineLog.UpdatedAt = null;
+
+            var addedUrineLog = await _urineLogRepository.AddUrineLogAsync(urineLog);
+            return addedUrineLog.ToDto();
+        }
+        catch (Exception ex) when (ex is DbUpdateException or DbException)
+        {
+            throw new DatabaseOperationException("Failed to add urine log.", ex);
         }
     }
 }
