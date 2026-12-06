@@ -19,7 +19,7 @@ public class UrineLogRepository : IUrineLogRepository
     public async Task<UrineLog> AddUrineLogAsync(UrineLog urineLog)
     {
         _logger.LogInformation("UrineLogRepository - Adding new urine log for user {UserId}", urineLog.UserId);
-        if (string.IsNullOrEmpty(urineLog.UserId))
+        if (string.IsNullOrWhiteSpace(urineLog.UserId))
         {
             _logger.LogWarning("UrineLogRepository - UserId is null or empty");
             throw new ArgumentException("UserId cannot be null or empty", nameof(urineLog.UserId));
@@ -29,10 +29,28 @@ public class UrineLogRepository : IUrineLogRepository
         return urineLog;
     }
 
+    public async Task<UrineLog?> GetUrineLogByIdAsync(Guid urineLogId, string userId)
+    {
+        _logger.LogInformation("UrineLogRepository - Fetching urine log with ID {UrineLogId} for user {UserId}", urineLogId, userId);
+        if (urineLogId == Guid.Empty)
+        {
+            _logger.LogWarning("UrineLogRepository - UrineLogId is null or empty");
+            throw new ArgumentException("UrineLogId cannot be null or empty", nameof(urineLogId));
+        }
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            _logger.LogWarning("UrineLogRepository - UserId is null or empty");
+            throw new ArgumentException("UserId cannot be null or empty", nameof(userId));
+        }
+        return await _dbContext.UrineLogs
+            .AsNoTracking()
+            .FirstOrDefaultAsync(urineLog => urineLog.Id == urineLogId && urineLog.UserId == userId);
+    }
+
     public async Task<IEnumerable<UrineLog>> GetUrineLogsByUserIdAsync(string userId)
     {
         _logger.LogInformation("UrineLogRepository - Fetching urine logs for user {UserId}", userId);
-        if (string.IsNullOrEmpty(userId))
+        if (string.IsNullOrWhiteSpace(userId))
         {
             _logger.LogWarning("UrineLogRepository - UserId is null or empty");
             throw new ArgumentException("UserId cannot be null or empty", nameof(userId));

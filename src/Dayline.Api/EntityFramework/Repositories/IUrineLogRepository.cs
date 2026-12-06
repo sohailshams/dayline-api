@@ -6,4 +6,5 @@ public interface IUrineLogRepository
 {
     public Task<IEnumerable<UrineLog>> GetUrineLogsByUserIdAsync(string userId);
     public Task<UrineLog> AddUrineLogAsync(UrineLog urineLog);
+    public Task<UrineLog?> GetUrineLogByIdAsync(Guid urineLogId, string userId);
 }

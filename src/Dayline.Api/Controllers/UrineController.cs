@@ -1,4 +1,5 @@
-﻿using Dayline.Api.Dtos;
+﻿using System.ComponentModel.DataAnnotations;
+using Dayline.Api.Dtos;
 using Dayline.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -25,7 +26,7 @@ public class UrineController : ControllerBase
     public async Task<IActionResult> GetUrineLogs()
     {
         var userId = User.FindFirst("sub")?.Value;
-        if (string.IsNullOrEmpty(userId))
+        if (string.IsNullOrWhiteSpace(userId))
         {
             throw new UnauthorizedAccessException("User is not authenticated.");
         }
@@ -39,7 +40,7 @@ public class UrineController : ControllerBase
     public async Task<IActionResult> AddUrineLog([FromBody] UrineLogRequestDto urineLogRequestDto)
     {
         var userId = User.FindFirst("sub")?.Value;
-        if (string.IsNullOrEmpty(userId))
+        if (string.IsNullOrWhiteSpace(userId))
         {
             throw new UnauthorizedAccessException("User is not authenticated.");
         }
@@ -47,6 +48,24 @@ public class UrineController : ControllerBase
         _logger.LogInformation("UrineController - Adding new urine log for user {UserId}", userId);
         var newUrineLog = await _urineService.AddUrineLogAsync(urineLogRequestDto, userId);
         return Ok(newUrineLog);
+    }
+
+    [HttpGet("{urineLogId}")]
+    [Authorize]
+    public async Task<IActionResult> GetUrineLog([FromRoute] Guid urineLogId)
+    {
+        var userId = User.FindFirst("sub")?.Value;
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            throw new UnauthorizedAccessException("User is not authenticated.");
+        }
+        if (urineLogId == Guid.Empty)
+        {
+            throw new ValidationException("UrineLogId is required.");
+        }
+        _logger.LogInformation("UrineController - Retrieving urine log for user {UserId}", userId);
+        var urineLog = await _urineService.GetUrineLogByIdAsync(urineLogId, userId);
+        return Ok(urineLog);
     }
 
 }

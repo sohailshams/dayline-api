@@ -30,7 +30,7 @@ public class UrineLogService : IUrineLogService
         try
         {
             _logger.LogInformation("UrineLogService - Fetching urine logs for user {UserId}", userId);
-            if (string.IsNullOrEmpty(userId))
+            if (string.IsNullOrWhiteSpace(userId))
             {
                 throw new ArgumentException("UserId cannot be null or empty", nameof(userId));
             }
@@ -49,7 +49,7 @@ public class UrineLogService : IUrineLogService
         try
         {
             _logger.LogInformation("UrineLogService - Adding new urine log for user {UserId}", userId);
-            if (string.IsNullOrEmpty(userId))
+            if (string.IsNullOrWhiteSpace(userId))
             {
                 throw new ArgumentException("UserId cannot be null or empty", nameof(userId));
             }
@@ -73,6 +73,32 @@ public class UrineLogService : IUrineLogService
         catch (Exception ex) when (ex is DbUpdateException or DbException)
         {
             throw new DatabaseOperationException("Failed to add urine log.", ex);
+        }
+    }
+
+    public async Task<UrineLogDto> GetUrineLogByIdAsync(Guid urineLogId, string userId)
+    {
+        try
+        {
+            _logger.LogInformation("UrineLogService - Fetching urine log by {UrineLogId} for user {UserId}", urineLogId, userId);
+            if (urineLogId == Guid.Empty)
+            {
+                throw new ValidationException("UrineLogId is required.");
+            }
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                throw new ArgumentException("UserId cannot be null or empty", nameof(userId));
+            }
+            var urineLog = await _urineLogRepository.GetUrineLogByIdAsync(urineLogId, userId);
+            if (urineLog == null)
+            {
+                throw new NotFoundException($"Urine log with ID {urineLogId} not found for user {userId}.");
+            }
+            return urineLog.ToDto();
+        }
+        catch (DbException ex)
+        {
+            throw new DatabaseOperationException("Failed to fetch urine log.", ex);
         }
     }
 }
