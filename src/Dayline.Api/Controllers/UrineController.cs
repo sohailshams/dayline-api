@@ -68,4 +68,23 @@ public class UrineController : ControllerBase
         return Ok(urineLog);
     }
 
+    [HttpPut("{urineLogId}")]
+    [Authorize]
+    public async Task<IActionResult> UpdateUrineLog([FromRoute] Guid urineLogId, [FromBody] UrineLogRequestDto urineLogRequestDto)
+    {
+        var userId = User.FindFirst("sub")?.Value;
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            throw new UnauthorizedAccessException("User is not authenticated.");
+        }
+        if (urineLogId == Guid.Empty)
+        {
+            throw new ValidationException("UrineLogId is required.");
+        }
+
+        _logger.LogInformation("UrineController - Updating urine log for user {UserId} and urine log ID {UrineLogId}", userId, urineLogId);
+        var urineLog = await _urineService.UpdateUrineLogAsync(urineLogRequestDto, userId, urineLogId);
+        return Ok(urineLog);
+    }
+
 }
