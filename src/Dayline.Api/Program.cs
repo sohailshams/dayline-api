@@ -28,6 +28,8 @@ builder.Services.AddDbContext<DaylineDbContext>(options =>
 
 builder.Services.AddScoped<IUrineLogService, UrineLogService>();
 builder.Services.AddScoped<IUrineLogRepository, UrineLogRepository>();
+builder.Services.AddScoped<IStoolLogService, StoolLogService>();
+builder.Services.AddScoped<IStoolLogRepository, StoolLogRepository>();
 
 var clerk = builder.Configuration.GetSection("Clerk");
 var authorizedParties = clerk.GetSection("AuthorizedParties").Get<string[]>() ?? [];
