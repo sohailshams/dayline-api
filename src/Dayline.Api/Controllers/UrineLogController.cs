@@ -8,13 +8,13 @@ namespace Dayline.Api.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-public class UrineController : ControllerBase
+public class UrineLogController : ControllerBase
 {
-    private readonly ILogger<UrineController> _logger;
+    private readonly ILogger<UrineLogController> _logger;
     private readonly IUrineLogService _urineService;
 
-    public UrineController(
-        ILogger<UrineController> logger,
+    public UrineLogController(
+        ILogger<UrineLogController> logger,
         IUrineLogService urineService)
     {
         _logger = logger;
@@ -45,9 +45,9 @@ public class UrineController : ControllerBase
             throw new UnauthorizedAccessException("User is not authenticated.");
         }
 
-        _logger.LogInformation("UrineController - Adding new urine log for user {UserId}", userId);
+        _logger.LogInformation("UrineLogController - Adding new urine log for user {UserId}", userId);
         var newUrineLog = await _urineService.AddUrineLogAsync(urineLogRequestDto, userId);
-        return Ok(newUrineLog);
+        return CreatedAtAction(nameof(GetUrineLog), new { urineLogId = newUrineLog.Id }, newUrineLog);
     }
 
     [HttpGet("{urineLogId}")]
@@ -63,7 +63,7 @@ public class UrineController : ControllerBase
         {
             throw new ValidationException("UrineLogId is required.");
         }
-        _logger.LogInformation("UrineController - Retrieving urine log for user {UserId}", userId);
+        _logger.LogInformation("UrineLogController - Retrieving urine log for user {UserId}", userId);
         var urineLog = await _urineService.GetUrineLogByIdAsync(urineLogId, userId);
         return Ok(urineLog);
     }
@@ -82,7 +82,7 @@ public class UrineController : ControllerBase
             throw new ValidationException("UrineLogId is required.");
         }
 
-        _logger.LogInformation("UrineController - Updating urine log for user {UserId} and urine log ID {UrineLogId}", userId, urineLogId);
+        _logger.LogInformation("UrineLogController - Updating urine log for user {UserId} and urine log ID {UrineLogId}", userId, urineLogId);
         var urineLog = await _urineService.UpdateUrineLogAsync(urineLogRequestDto, userId, urineLogId);
         return Ok(urineLog);
     }
