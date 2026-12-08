@@ -12,18 +12,15 @@ public class UrineLogService : IUrineLogService
 {
     private readonly ILogger<UrineLogService> _logger;
     private readonly IValidator<UrineLogRequestDto> _validator;
-    private readonly IValidator<UrineLogDto> _urineLogDtoValidator;
     private readonly IUrineLogRepository _urineLogRepository;
 
     public UrineLogService(
         ILogger<UrineLogService> logger,
         IValidator<UrineLogRequestDto> validator,
-        IValidator<UrineLogDto> urineLogDtoValidator,
         IUrineLogRepository urineLogRepository)
     {
         _logger = logger;
         _validator = validator;
-        _urineLogDtoValidator = urineLogDtoValidator;
         _urineLogRepository = urineLogRepository;
     }
 
@@ -86,7 +83,7 @@ public class UrineLogService : IUrineLogService
             _logger.LogInformation("UrineLogService - Fetching urine log by {UrineLogId} for user {UserId}", urineLogId, userId);
             if (urineLogId == Guid.Empty)
             {
-                throw new ValidationException("UrineLogId is required.");
+                throw new System.ComponentModel.DataAnnotations.ValidationException("UrineLogId is required.");
             }
             if (string.IsNullOrWhiteSpace(userId))
             {
@@ -116,7 +113,7 @@ public class UrineLogService : IUrineLogService
             }
             if (urineLogId == Guid.Empty)
             {
-                throw new ValidationException("UrineLogId is required.");
+                throw new System.ComponentModel.DataAnnotations.ValidationException("UrineLogId is required.");
             }
 
             var validationResult = await _validator.ValidateAsync(urineLogRequestDto);
