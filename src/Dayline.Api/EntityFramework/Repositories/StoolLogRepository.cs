@@ -47,6 +47,31 @@ public class StoolLogRepository : IStoolLogRepository
             .FirstOrDefaultAsync(stoolLog => stoolLog.Id == stoolLogId && stoolLog.UserId == userId);
     }
 
+    public async Task<IEnumerable<StoolLog>> GetStoolLogsByDateRangeAsync(string userId, DateTime form, DateTime to)
+    {
+        _logger.LogInformation("StoolLogRepository - Fetching stool logs for user {UserId} from {StartDate} to {EndDate}", userId, form, to);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            throw new ArgumentException("UserId cannot be null or empty", nameof(userId));
+        }
+
+        if (form == DateTime.MinValue || to == DateTime.MinValue)
+        {
+            throw new ArgumentException("Start date and end date cannot be null or default values", nameof(form));
+        }
+
+        if (form > to)
+        {
+            throw new ArgumentException("Start date cannot be later than end date", nameof(form));
+        }
+
+        return await _dbContext.StoolLogs
+            .Where(stoolLog => stoolLog.UserId == userId && stoolLog.OccurredAt >= form && stoolLog.OccurredAt <= to)
+            .OrderByDescending(x => x.OccurredAt)
+            .AsNoTracking()
+            .ToListAsync();
+    }
+
     public async Task<IEnumerable<StoolLog>> GetStoolLogsByUserIdAsync(string userId)
     {
         _logger.LogInformation("StoolLogRepository - Fetching stool logs for user {UserId}", userId);

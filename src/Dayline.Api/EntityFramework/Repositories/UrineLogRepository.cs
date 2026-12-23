@@ -47,6 +47,31 @@ public class UrineLogRepository : IUrineLogRepository
             .FirstOrDefaultAsync(urineLog => urineLog.Id == urineLogId && urineLog.UserId == userId);
     }
 
+    public async Task<IEnumerable<UrineLog>> GetUrineLogsByDateRangeAsync(string userId, DateTime from, DateTime to)
+    {
+        _logger.LogInformation("UrineLogRepository - Fetching urine logs for user {UserId} from {StartDate} to {EndDate}", userId, from, to);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            throw new ArgumentException("UserId cannot be null or empty", nameof(userId));
+        }
+
+        if (from == DateTime.MinValue || to == DateTime.MinValue)
+        {
+            throw new ArgumentException("Start date and end date cannot be null or default values", nameof(from));
+        }
+
+        if (from > to)
+        {
+            throw new ArgumentException("Start date cannot be later than end date", nameof(from));
+        }
+
+        return await _dbContext.UrineLogs
+            .Where(urineLog => urineLog.UserId == userId && urineLog.OccurredAt >= from && urineLog.OccurredAt <= to)
+            .OrderByDescending(x => x.OccurredAt)
+            .AsNoTracking()
+            .ToListAsync();
+    }
+
     public async Task<IEnumerable<UrineLog>> GetUrineLogsByUserIdAsync(string userId)
     {
         _logger.LogInformation("UrineLogRepository - Fetching urine logs for user {UserId}", userId);

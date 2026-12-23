@@ -30,6 +30,7 @@ builder.Services.AddScoped<IUrineLogService, UrineLogService>();
 builder.Services.AddScoped<IUrineLogRepository, UrineLogRepository>();
 builder.Services.AddScoped<IStoolLogService, StoolLogService>();
 builder.Services.AddScoped<IStoolLogRepository, StoolLogRepository>();
+builder.Services.AddScoped<ITimelineService, TimelineService>();
 
 var clerk = builder.Configuration.GetSection("Clerk");
 var authorizedParties = clerk.GetSection("AuthorizedParties").Get<string[]>() ?? [];
